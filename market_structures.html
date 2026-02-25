@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Market Structures</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap');
+  :root{--bg:#0d0d0d;--surface:#161616;--border:#2a2a2a;--pc:#00e5a0;--oligo:#f5a623;--mono:#ff4c6a;--text:#e8e8e8;--muted:#666}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',sans-serif;min-height:100vh;padding:2rem}
+  header{text-align:center;margin-bottom:3rem}
+  header h1{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,3rem);letter-spacing:-.02em;line-height:1.1;margin-bottom:.75rem}
+  header p{color:var(--muted);font-size:.95rem;font-family:'IBM Plex Mono',monospace;letter-spacing:.05em}
+  .spectrum{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem 2rem;margin-bottom:3rem;position:relative;overflow:hidden}
+  .spectrum::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,229,160,.08),rgba(245,166,35,.08),rgba(255,76,106,.08));pointer-events:none}
+  .spec-item{text-align:center;flex:1;position:relative;z-index:1}
+  .spec-dot{width:14px;height:14px;border-radius:50%;margin:0 auto .5rem}
+  .spec-item:nth-child(1) .spec-dot{background:var(--pc);box-shadow:0 0 12px var(--pc)}
+  .spec-item:nth-child(2) .spec-dot{background:var(--oligo);box-shadow:0 0 12px var(--oligo)}
+  .spec-item:nth-child(3) .spec-dot{background:var(--mono);box-shadow:0 0 12px var(--mono)}
+  .spec-label{font-family:'IBM Plex Mono',monospace;font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+  .spec-item:nth-child(1) .spec-label{color:var(--pc)}
+  .spec-item:nth-child(2) .spec-label{color:var(--oligo)}
+  .spec-item:nth-child(3) .spec-label{color:var(--mono)}
+  .spec-desc{font-size:.78rem;color:var(--muted);margin-top:.25rem}
+  .spec-arrow{flex:.5;text-align:center;color:var(--border);font-size:1.4rem}
+  .charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:3rem}
+  @media(max-width:768px){.charts-grid{grid-template-columns:1fr}}
+  .chart-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem}
+  .chart-card.wide{grid-column:1/-1}
+  .chart-title{font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:.4rem}
+  .chart-subtitle{font-size:.78rem;color:var(--muted);margin-bottom:1.2rem;line-height:1.4}
+  .metrics-table{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:2rem}
+  .metrics-table table{width:100%;border-collapse:collapse}
+  .metrics-table th{padding:1rem 1.2rem;font-family:'IBM Plex Mono',monospace;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;text-align:left;border-bottom:1px solid var(--border);background:#1a1a1a}
+  .metrics-table th:nth-child(2){color:var(--pc)}
+  .metrics-table th:nth-child(3){color:var(--oligo)}
+  .metrics-table th:nth-child(4){color:var(--mono)}
+  .metrics-table td{padding:.85rem 1.2rem;font-size:.85rem;border-bottom:1px solid #1e1e1e;vertical-align:middle}
+  .metrics-table tr:last-child td{border-bottom:none}
+  .bar-cell{display:flex;align-items:center;gap:.6rem}
+  .bar-bg{flex:1;height:6px;background:#222;border-radius:3px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:3px}
+  .bar-val{font-family:'IBM Plex Mono',monospace;font-size:.72rem;color:var(--muted);min-width:50px}
+  footer{text-align:center;color:var(--muted);font-size:.75rem;font-family:'IBM Plex Mono',monospace;letter-spacing:.04em;padding-top:2rem;border-top:1px solid var(--border)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Market Structures</h1>
+  <p>oligopoly sits between perfect competition and monopoly</p>
+</header>
+<div class="spectrum">
+  <div class="spec-item"><div class="spec-dot"></div><div class="spec-label">Perfect Competition</div><div class="spec-desc">Many firms · Price takers · P = MC</div></div>
+  <div class="spec-arrow">→</div>
+  <div class="spec-item"><div class="spec-dot"></div><div class="spec-label">Oligopoly</div><div class="spec-desc">Few firms · Interdependent · P > MC</div></div>
+  <div class="spec-arrow">→</div>
+  <div class="spec-item"><div class="spec-dot"></div><div class="spec-label">Monopoly</div><div class="spec-desc">One firm · Price maker · Max markup</div></div>
+</div>
+<div class="charts-grid">
+  <div class="chart-card"><div class="chart-title">Price Markup Above MC</div><div class="chart-subtitle">How far price drifts above marginal cost. Perfect competition: P = MC. Monopoly: maximum wedge.</div><canvas id="c1" height="220"></canvas></div>
+  <div class="chart-card"><div class="chart-title">Number of Firms in Market</div><div class="chart-subtitle">From infinite competitors to a single provider — oligopoly occupies the middle zone.</div><canvas id="c2" height="220"></canvas></div>
+  <div class="chart-card"><div class="chart-title">Deadweight Loss (Inefficiency)</div><div class="chart-subtitle">Economic welfare lost due to underproduction. Zero under perfect competition; maximal under monopoly.</div><canvas id="c3" height="220"></canvas></div>
+  <div class="chart-card"><div class="chart-title">Long-Run Economic Profit</div><div class="chart-subtitle">Free entry eliminates profit under PC. Barriers to entry protect profits in oligopoly & monopoly.</div><canvas id="c4" height="220"></canvas></div>
+  <div class="chart-card wide"><div class="chart-title">Price, Marginal Cost & Quantity — Side by Side</div><div class="chart-subtitle">Comparing equilibrium P, MC, and Q across structures (PC = baseline: P=MC=1, Q=100).</div><canvas id="c5" height="180"></canvas></div>
+</div>
+<div class="metrics-table">
+  <table>
+    <thead><tr><th>Characteristic</th><th>Perfect Competition</th><th>Oligopoly</th><th>Monopoly</th></tr></thead>
+    <tbody>
+      <tr><td>Price Markup</td><td><div class="bar-cell"><div class="bar-bg"><div class="bar-fill" style="width:2%;background:var(--pc)"></div></div><span class="bar-val">≈0%</span></div></td><td><div class="bar-cell"><div class="bar-bg"><div class="bar-fill" style="width:40%;background:var(--oligo)"></div></div><span class="bar-val">10–40%</span></div></td><td><div class="bar-cell"><div class="bar-bg"><div class="bar-fill" style="width:100%;background:var(--mono)"></div></div><span class="bar-val">High</span></div></td></tr>
+      <tr><td>Quantity Produced</td><td><div class="bar-cell"><div class="bar-bg"><div class="bar-fill" style="width:100%;background:var(--pc)"></div></div><span class="bar-val">Max</span></div></td><td><div class="bar-cell"><div class="bar-bg"><div class="bar-fill" style="width:60%;background:var(--oligo)"></div></div><span class="bar-val">Mid</span></div></td><td><div class="bar-cell"><div class="bar-bg"><div class="bar-fill" style="width:30%;background:var(--mono)"></div></div><span class="bar-val">Low</span></div></td></tr>
+      <tr><td>Consumer Surplus</td><td><div class="bar-cell"><div class="bar-bg"><div class="bar-fill" style="width:100%;background:var(--pc)"></div></div><span class="bar-val">Max</span></div></td><td><div class="bar-cell"><div class="bar-bg"><div class="bar-fill" style="width:55%;background:var(--oligo)"></div></div><span class="bar-val">Mid</span></div></td><td><div class="bar-cell"><div class="bar-bg"><div class="bar-fill" style="width:15%;background:var(--mono)"></div></div><span class="bar-val">Min</span></div></td></tr>
+      <tr><td>Long-run Profit</td><td><div class="bar-cell"><div class="bar-bg"><div class="bar-fill" style="width:2%;background:var(--pc)"></div></div><span class="bar-val">Zero</span></div></td><td><div class="bar-cell"><div class="bar-bg"><div class="bar-fill" style="width:50%;background:var(--oligo)"></div></div><span class="bar-val">Positive</span></div></td><td><div class="bar-cell"><div class="bar-bg"><div class="bar-fill" style="width:100%;background:var(--mono)"></div></div><span class="bar-val">Maximum</span></div></td></tr>
+      <tr><td>Barriers to Entry</td><td><div class="bar-cell"><div class="bar-bg"><div class="bar-fill" style="width:2%;background:var(--pc)"></div></div><span class="bar-val">None</span></div></td><td><div class="bar-cell"><div class="bar-bg"><div class="bar-fill" style="width:60%;background:var(--oligo)"></div></div><span class="bar-val">High</span></div></td><td><div class="bar-cell"><div class="bar-bg"><div class="bar-fill" style="width:100%;background:var(--mono)"></div></div><span class="bar-val">Total</span></div></td></tr>
+      <tr><td>Real-world Examples</td><td style="color:#aaa;font-size:.82rem">Agriculture, currency markets</td><td style="color:#aaa;font-size:.82rem">Airlines, smartphones, telecoms</td><td style="color:#aaa;font-size:.82rem">Local utilities, patented drugs</td></tr>
+    </tbody>
+  </table>
+</div>
+<footer>Health Economics · HPMT 51053 · UAMS Fay W. Boozman College of Public Health</footer>
+<script>
+const PC='#00e5a0',OL='#f5a623',MO='#ff4c6a',G='#1e1e1e',T='#888';
+const base={responsive:true,plugins:{legend:{display:false},tooltip:{backgroundColor:'#1e1e1e',borderColor:'#333',borderWidth:1,titleColor:'#e8e8e8',bodyColor:'#aaa',titleFont:{family:'IBM Plex Mono',size:11},bodyFont:{family:'IBM Plex Sans',size:12}}},scales:{x:{grid:{color:G},ticks:{color:T,font:{family:'IBM Plex Mono',size:11}}},y:{grid:{color:G},ticks:{color:T,font:{family:'IBM Plex Mono',size:11}},beginAtZero:true}}};
+function bar(id,data,colors,ytitle){new Chart(document.getElementById(id),{type:'bar',data:{labels:['Perfect Competition','Oligopoly','Monopoly'],datasets:[{data,backgroundColor:colors.map(c=>c+'33'),borderColor:colors,borderWidth:2,borderRadius:6}]},options:{...base,scales:{...base.scales,y:{...base.scales.y,title:{display:true,text:ytitle,color:T,font:{family:'IBM Plex Mono',size:10}}}}}})}
+bar('c1',[0,25,60],[PC,OL,MO],'Markup % above MC');
+new Chart(document.getElementById('c2'),{type:'bar',data:{labels:['Perfect Competition','Oligopoly','Monopoly'],datasets:[{data:[100,4,1],backgroundColor:[PC+'33',OL+'33',MO+'33'],borderColor:[PC,OL,MO],borderWidth:2,borderRadius:6}]},options:{...base,scales:{...base.scales,y:{...base.scales.y,type:'logarithmic',title:{display:true,text:'# of firms (log scale)',color:T,font:{family:'IBM Plex Mono',size:10}},ticks:{color:T,font:{family:'IBM Plex Mono',size:10},callback:v=>v===1?'1':v===4?'4':v===10?'10':v===100?'100':''}}}}});
+bar('c3',[0,35,80],[PC,OL,MO],'DWL (relative units)');
+bar('c4',[0,40,100],[PC,OL,MO],'Economic profit (index)');
+new Chart(document.getElementById('c5'),{type:'bar',data:{labels:['Perfect Competition','Oligopoly','Monopoly'],datasets:[{label:'Price (P)',data:[1.0,1.3,1.6],backgroundColor:'#a78bfa88',borderColor:'#a78bfa',borderWidth:2,borderRadius:4},{label:'Marginal Cost (MC)',data:[1.0,1.0,1.0],backgroundColor:'#60a5fa88',borderColor:'#60a5fa',borderWidth:2,borderRadius:4},{label:'Quantity Q (index)',data:[100,70,50],backgroundColor:'#f472b688',borderColor:'#f472b6',borderWidth:2,borderRadius:4,yAxisID:'y2'}]},options:{responsive:true,plugins:{legend:{display:true,labels:{color:'#aaa',font:{family:'IBM Plex Mono',size:11},boxWidth:12}},tooltip:{backgroundColor:'#1e1e1e',borderColor:'#333',borderWidth:1,titleColor:'#e8e8e8',bodyColor:'#aaa'}},scales:{x:{grid:{color:G},ticks:{color:T,font:{family:'IBM Plex Mono',size:11}}},y:{grid:{color:G},ticks:{color:T,font:{family:'IBM Plex Mono',size:10}},title:{display:true,text:'Price / MC (PC baseline = 1)',color:T,font:{family:'IBM Plex Mono',size:10}},beginAtZero:false,min:.8,max:1.8},y2:{position:'right',grid:{drawOnChartArea:false},ticks:{color:'#f472b6',font:{family:'IBM Plex Mono',size:10}},title:{display:true,text:'Quantity (PC = 100)',color:'#f472b6',font:{family:'IBM Plex Mono',size:10}},beginAtZero:true,max:130}}}});
+</script>
+</body>
+</html>
